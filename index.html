@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rust в действии — Интерактивный учебник</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Меню">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <button class="brand" id="brandBtn" title="На главную">
+        <span class="brand-logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <circle cx="12" cy="12" r="7"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Rust в действии</span>
+          <span class="brand-sub">Тим Макнамара · 2023</span>
+        </span>
+      </button>
+    </div>
+
+    <button class="search-trigger" id="searchTrigger" title="Поиск по всей книге (Ctrl+K)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span>Поиск по всем главам…</span>
+      <span class="kbd">Ctrl+K</span>
+    </button>
+
+    <div class="topbar-right">
+      <button class="icon-btn hide-sm" id="zenBtn" title="Режим фокуса (F)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <span>Фокус</span>
+      </button>
+      <button class="icon-btn" id="settingsBtn" title="Настройки чтения">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="hide-sm">Вид</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-progress">
+        <div class="sidebar-progress-top">
+          <span>Прогресс чтения</span>
+          <strong id="progressText">0 из 15 глав (0%)</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="sidebar-tabs">
+        <button class="stab active" data-tab="toc">Главы</button>
+        <button class="stab" data-tab="bookmarks">Закладки</button>
+        <button class="stab" data-tab="notes">Заметки</button>
+      </div>
+      <div class="sidebar-body" id="sidebarBody"></div>
+    </aside>
+
+    <main class="main" id="main">
+      <div id="content"></div>
+    </main>
+
+    <aside class="toc-rail" id="tocRail" style="display:none;">
+      <div class="toc-title">На этой странице</div>
+      <div id="tocList"></div>
+    </aside>
+  </div>
+
+  <!-- Settings Popover -->
+  <div class="settings-pop" id="settingsPop">
+    <div class="set-group">
+      <div class="set-label">Тема оформления</div>
+      <div class="seg-row">
+        <button class="seg-btn" data-set-theme="dark">Тёмная</button>
+        <button class="seg-btn" data-set-theme="light">Светлая</button>
+        <button class="seg-btn" data-set-theme="sepia">Сепия</button>
+        <button class="seg-btn" data-set-theme="midnight">Ночь</button>
+      </div>
+    </div>
+    <div class="set-group">
+      <div class="set-label">Шрифт текста</div>
+      <div class="seg-row cols-2">
+        <button class="seg-btn" data-set-font="sans">Без засечек</button>
+        <button class="seg-btn" data-set-font="serif">С засечками</button>
+      </div>
+    </div>
+    <div class="set-group">
+      <div class="set-label">Размер шрифта</div>
+      <div class="seg-row cols-3">
+        <button class="seg-btn" id="fontDecBtn">A−</button>
+        <button class="seg-btn" style="cursor:default;background:transparent;" id="fontSizeDisplay">17px</button>
+        <button class="seg-btn" id="fontIncBtn">A+</button>
+      </div>
+    </div>
+    <div class="set-group">
+      <div class="set-label">Ширина колонки</div>
+      <div class="seg-row cols-3">
+        <button class="seg-btn" data-set-width="narrow">Узкая</button>
+        <button class="seg-btn" data-set-width="medium">Средняя</button>
+        <button class="seg-btn" data-set-width="wide">Широкая</button>
+      </div>
+    </div>
+    <div class="set-group">
+      <button class="btn-secondary" id="exportBtn" style="width:100%;height:34px;font-size:12.5px;justify-content:center;">
+        Скачать резервную копию прогресса
+      </button>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="modal">
+      <div class="search-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-dim)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="searchInput" type="text" placeholder="Поиск по всем 529 страницам книги…">
+        <button class="icon-btn" id="searchCloseBtn" aria-label="Закрыть">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="data/manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
